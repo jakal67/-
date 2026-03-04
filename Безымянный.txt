@@ -1,0 +1,81 @@
+from itertools import product
+
+# Ввод количества переменных
+n = int(input("Введите количество переменных: "))
+
+variables = []
+for i in range(n):
+    variables.append(chr(ord('A') + i))
+
+print("\nПеременные:", variables)
+
+# Генерация всех наборов
+combinations = list(product([0, 1], repeat=n))
+
+print("\nВведите значения функции для каждой строки таблицы:")
+print("(в порядке, показанном ниже)")
+
+table = []
+
+for comb in combinations:
+    print(" ".join(map(str, comb)), end=" -> ")
+    f = int(input())
+    table.append((*comb, f))
+
+# Вывод таблицы истинности
+print("\nТаблица истинности:")
+print(" ".join(variables), "| F")
+print("-" * (2*n + 5))
+
+for row in table:
+    print(" ".join(map(str, row[:-1])), "|", row[-1])
+
+# Построение СДНФ
+sdnf_terms = []
+
+for row in table:
+    if row[-1] == 1:
+        term = []
+        for i in range(n):
+            if row[i] == 1:
+                term.append(variables[i])
+            else:
+                term.append("¬" + variables[i])
+        sdnf_terms.append("(" + " ∧ ".join(term) + ")")
+
+sdnf = " ∨ ".join(sdnf_terms)
+
+# Построение СКНФ
+sknf_terms = []
+
+for row in table:
+    if row[-1] == 0:
+        term = []
+        for i in range(n):
+            if row[i] == 0:
+                term.append(variables[i])
+            else:
+                term.append("¬" + variables[i])
+        sknf_terms.append("(" + " ∨ ".join(term) + ")")
+
+sknf = " ∧ ".join(sknf_terms)
+
+print("\nСДНФ:")
+print(sdnf if sdnf else "Функция тождественно 0")
+
+print("\nСКНФ:")
+print(sknf if sknf else "Функция тождественно 1")
+
+# Проверка значения функции
+print("\nПроверка значения функции")
+values = []
+
+for var in variables:
+    val = int(input(f"Введите значение {var} (0 или 1): "))
+    values.append(val)
+
+# Поиск строки
+for row in table:
+    if list(row[:-1]) == values:
+        print("F =", row[-1])
+        break
